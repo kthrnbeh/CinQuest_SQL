@@ -16,9 +16,9 @@ def initialize_database():
     try:
         cursor =connection.cursor()
         cursor.execute("""
-            CREATE TABLE IF NOT EXIST movies(
+            CREATE TABLE IF NOT EXISTS movies(
                 movie_id INTEGER PRIMARY KEY,
-                title TEXT NON NULL,
+                title TEXT NOT NULL,
                 release_year INTEGER,
                 genre TEXT,
                 rating REAL CHECK(rating between 1 AND 5),
