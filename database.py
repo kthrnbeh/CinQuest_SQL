@@ -15,20 +15,38 @@ def initialize_database():
     connection=get_connection()
     try:
         cursor =connection.cursor()
-        cursor.execute("""
+        cursor.executescript("""
+            CREATE TABLE IF NOT EXISTS users(
+                user_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                username TEXT NOT NULL UNIQUE COLLATE NOCASE
+            );
             CREATE TABLE IF NOT EXISTS movies(
                 movie_id INTEGER PRIMARY KEY,
                 title TEXT NOT NULL,
-                release_year INTEGER,
-                genre TEXT,
-                rating REAL CHECK(rating between 1 AND 5),
+                release_year INTEGER NOT NULL
+                    CHECK (release_year BETWEEN 1888 AND 2100),
+                genre TEXT NOT NULL,
+                UNIQUE (title,release_year)
+            );
+                
+            CREATE TABLE IF NOT EXISTS watch_history(
+                entry_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER NOT NULL,
+                movie_id INTEGER NOT NULL,
+                rating REAL CHECK(rating BETWEEN 1 AND 5),
                 watched INTEGER NOT NULL DEFAULT 0
                     CHECK (watched IN (0,1)),
                 date_watched TEXT,
                 review TEXT,
                 favorite INTEGER NOT NULL DEFAULT 0
-                    CHECK (favorite IN (0,1))
-            )
+                    CHECK (favorite IN (0,1)),
+                FOREIGN KEY (user_id)
+                    REFERENCES users(user_id)
+                    ON DELETE CASCADE,
+                FOREIGN KEY (movie_id)
+                    REFERENCES movies(movie_id)
+                    ON DELETE CASCADE
+            );
                      
                        
             
