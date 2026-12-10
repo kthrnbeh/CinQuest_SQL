@@ -25,6 +25,23 @@ def add_movie(title,release_year,genre):
         return cursor.lastrowid
     finally:
         connection.close()
+        
+        
+#Make the file movie data work, so we have some movies already
+def seed_movies():
+    from movie_data import MOVIES
+    connection=get_connection()
+    try:
+        cursor=connection.cursor()
+        cursor.execute("SELECT COUNT(*)FROM movies")
+        movie_count =cursor.fetchone()[0]
+        if movie_count =0:
+            cursor.executemany("""
+                INSERT INTO movies(title, realease_year,genre) VALUES(?,?,?)""",MOVIES)
+                connection.commit()
+    finally:
+        connection.close()
+#Let a user add a movie to the list
 def add_movie_prompt():
     title = input("TITLE:").strip()
     genre=input("GENRE:").strip()
@@ -37,7 +54,6 @@ def add_movie_prompt():
     except ValueError as error:
         print(f"invalid movie info{error}")
     except sqlite3.IntegrityError as error:
-
         return None
 #connect to the users watchlist
 def add_to_watchlist(user_id,movie_id):
