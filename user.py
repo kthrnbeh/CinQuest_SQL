@@ -38,8 +38,8 @@ def get_user(username):
             SELECT user_id,username
             FROM users
             WHERE username=?
-                       """,(username,strip(),))
-    return cursor.fetchone
+                       """, (username.strip(),))
+        return cursor.fetchone()
 
     finally:
         connection.close()
@@ -50,6 +50,7 @@ def select_user():
         if not username:
             print("Please enter a new user name")
             continue
+        user = get_user(username)
         if user is not None:
             print(f"Welcome back {user[1]}!")   
             return user[0]    
@@ -58,6 +59,6 @@ def select_user():
             try:
                 user=create_user(username)
                 print(f"Welcome, {username}!")
-                return user_id
-            execpt (ValueError.sqlite3.IntegrityError) as error:
+                return user
+            except (ValueError, sqlite3.IntegrityError) as error:
                 print(f"unable to create a profile: {error}")
