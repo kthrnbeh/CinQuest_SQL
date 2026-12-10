@@ -39,3 +39,36 @@ def add_movie_prompt():
     except sqlite3.IntegrityError as error:
 
         return None
+#connect to the users watchlist
+def add_to_watchlist(user_id,movie_id):
+    connection=get_connection()
+    try:
+        cursor= connection.cursor()
+        cursor.execute("""
+            SELECT entry_id
+            FROM watch_history
+            WHERE user_id =? AND movie_id=?
+            """,(user_id,movie_id))
+        existing_entry =cursor.fetchone()
+        if existing_entry is not None:
+            return False
+        
+        cursor.execute("""
+            INSERT INTO watch_history(user_id,movie_id)
+            Values(?,?)""",(user_id,movie_id))
+        
+        connection.commit()
+        return True
+    finally:
+        connection.close()
+# Ask which movie the current user wants to track
+def add_movie_watchlist_prompt(user_id):
+    try:
+        movie_id = int(input(" Enter movie_id:"))
+        added=add_to_watchlist(user_id,movie_id)
+        if added:
+            print("added to your watchlist")
+        else:
+            print("You already track this movie.")
+    except ValueError:
+        print("Please enter valid movie_id")
