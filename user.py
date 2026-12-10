@@ -29,3 +29,35 @@ def create_user(username):
         return cursor.lastrowid #generated a user id
     finally:
         connection.close()
+#purpose find the user by username
+def get_user(username):
+    connection =get_connection()
+    try:
+        cursor =connection.cursor()
+        cursor.execute("""
+            SELECT user_id,username
+            FROM users
+            WHERE username=?
+                       """,(username,strip(),))
+    return cursor.fetchone
+
+    finally:
+        connection.close()
+#select existing profile or create a new one
+def select_user():
+    while True:
+        username =input("Enter your username please:").strip()
+        if not username:
+            print("Please enter a new user name")
+            continue
+        if user is not None:
+            print(f"Welcome back {user[1]}!")   
+            return user[0]    
+        choice =input("Create a new profile? (y/n):")
+        if choice.strip().lower() =='y':
+            try:
+                user=create_user(username)
+                print(f"Welcome, {username}!")
+                return user_id
+            execpt (ValueError.sqlite3.IntegrityError) as error:
+                print(f"unable to create a profile: {error}")
