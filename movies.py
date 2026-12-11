@@ -92,3 +92,91 @@ def add_movie_watchlist_prompt(user_id):
         print("Please enter valid movie_id")
     except sqlite3.IntegrityError:
         print("The movie or user doesn't exist.")
+#get every movie in the shared catelog
+def get_movies():
+    connection =get_connection()
+    try:
+        cursor=connection.cursor()
+        cursor.execute("""
+            SELECT movie_id,title,release_year,genre
+            FROM movies
+            ORDER BY title ASC""")
+        return cursor.fetchone()
+    finally:
+        connection.close()
+#get movie based off using an id
+def get_movie(movie_id):
+    connection = get_connection()
+    try:
+        cursor = connection.cursor()
+        cursor.execute("""
+            SELECT  movie_id,title,release_year,genre
+            FROM movies
+            WHERE movie_id""",(movie_id,))
+    finally:
+        connection.close()
+# get the user personal movie collection
+def get_user_movies(user_id):
+    connection =get_connection()
+    try:
+        cursor =connection.cursor()
+        cursor.execute("""
+            SELECT m.movie_id, m.title, m.release_year, m.genre, wh.entry_id, wh.rating,wh.watched,wh.date_watched, wh.review,wh.favorite
+            FROM movies AS m
+            JOIN watch_history AS wh
+                ON m.movie_id = wh.movie_id
+                WHERE wh.user_id=?
+                ORDER BY m.title ASC """, (user_id,))
+        return cursor.fetchone()
+    finally:
+        connection.close()
+# correct existing movie info
+def update_movie(movie_id,title,release_year,genre):
+    title =title.strip()
+    genre=genre.strip()
+    if not title or not genre:
+        raise ValueError("Title and genre are required.")
+    if type(release_year) is not int:
+        raise ValueError("Release year must be a whole number.")
+    if not 1888 <= release_year <= 2100:
+        raise ValueError("Release year is out of range.")
+    connection=get_connection()
+    try:
+        cursor = connection.cursor()
+        cursor.execute("""
+            UPDATE movies
+            SET title = ?,
+                release_year = ?,
+                genre = ?
+            WHERE movie_id = ?
+        """, (title, release_year, genre, movie_id))
+        connection.commit()
+        return cursor.rowcount
+    finally:
+        connection.close()
+#deleting movies from the catalog
+def delete_movie(movie_id):
+    connection = get_connection()
+    try:
+        cursor = connection.cursor()
+        cursor.execute("""
+            DELETE FROM movies
+            WHERE movie_id = ?""", (movie_id,))
+        connection.commit()
+        return cursor.rowcount
+    finally:
+        connection.close()
+#delete movie from user collection, and not the shared movie catalog
+def remove_from_watchlist(user_id,movie_id):
+    connection = get_connection()
+    try:
+        cursor = connection.cursor()
+        cursor.execute("""
+            DELETE FROM watch_history
+            WHERE user_id =?
+            AND movie_id=?
+        """, (user_id, movie_id))
+        connection.commit()
+        return cursor.rowcount
+    finally:
+        connection.close()
