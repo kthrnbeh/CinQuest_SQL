@@ -196,19 +196,57 @@ def update_watch_history (user_id, movie_id,rating,watched,date_watched, review,
     if date_watched:
         date_watched = date.fromisoformat(date_watched).isoformat()
     add_to_watchlist(user_id,movie_id)
-    connection =get_connection()
-    try: 
-        cursor=connection.cursor()
-        cursor.execute(""" 
+    connection = get_connection()
+    try:
+        cursor = connection.cursor()
+        cursor.execute("""
             UPDATE watch_history
-            SET rating =?
-            watched =?
-            date_watched =?
-            review=?
-            favorite=?
-            WHERE user_id=?
-            AND movie_id=?""",)(rating,watched,date_watched,review,favorite,user_id,movie_id)
-            connection.commit()
-                    return cursor.rowcount
-                finally:
-                    connection.close()
+            SET rating = ?,
+                watched = ?,
+                date_watched = ?,
+                review = ?,
+                favorite = ?
+            WHERE user_id = ?
+            AND movie_id = ?
+        """, (rating, watched, date_watched, review, favorite, user_id, movie_id))
+        connection.commit()
+        return cursor.rowcount
+    finally:
+        connection.close()
+
+# Display the shared catalog or users personal collection. watchlist, watched movies or favorites
+def display_movies(user_id=None, collection="all"):
+    if user_id is None:
+        movies=get_movies()
+    else:
+        movies=get_user_movies(user_id)
+        if collection=="watchlist":
+            movies = [m for m in movies if m["watched"] == 0]
+        elif collection == "watched":
+            movies =[m for m in movies if m["watched"] ==1]
+        elif collection == "favorites":
+            movies=[m for m in movies if m["watched"] ==2]
+    if not movies:
+        print("No movies found")
+        return
+    print("\n________MOVIES________")
+    #movie display
+    for movie in movies:
+        print(
+            f'ID: {movie["movie_id"]} | '
+            f'{movie["title"]} ({movie["release_year"]}) | '
+            f'{movie["genre"]}'
+        )
+        if user_id is not None:
+            rating = movie["rating"]
+            if rating is None:
+                print("Rating: Not Rated")
+            else:
+                stars = "★" * int(rating)
+                print(f"Rating: {stars} ({rating}/5)")
+        print(f'Watched:{"Yes" if movie["watched"] else "No"}')
+        print(f'Favorite{"Yes" if movie["favorite"] else "No"}')
+        print(f'Date Watched:{movie["date_watched"]or "N/A"}')
+        print (f'Review: {movie["review"] or "No review"}')
+        print("____________________________________")
+        print(f"Total Movies{len(movies)}")
