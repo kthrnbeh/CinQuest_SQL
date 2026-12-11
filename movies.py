@@ -250,3 +250,19 @@ def display_movies(user_id=None, collection="all"):
         print (f'Review: {movie["review"] or "No review"}')
         print("____________________________________")
         print(f"Total Movies{len(movies)}")
+#User to correct existing movie info
+def edit_movie_prompt():
+    display_movies()
+    try: 
+        movie_id =int(input("Movie ID to edit:"))
+        movie=get_movie(movie_id)
+        if movie is None:
+            print("Sorry. Movie not found.")
+            return
+        title = input (f'Title[{movie["title"]}]:').strip or movie['title']
+        year = input (f'Year[{movie["release_year"]}]:').strip or movie['release_year']
+        genre = input (f'Genre[{movie["genre"]}]:').strip or movie['genre']
+        update_movie(movie_id,title,int(year),genre)
+        print("Movie  updated successfully!")
+        except (ValueError,sqlite3.IntegrityError) as error:
+            print(f"unable to update movie: {error}")
