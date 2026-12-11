@@ -422,3 +422,32 @@ def search_movies(user_id=None,title="",genre="",year=None,min_rating=None,sort_
         return cursor.fetchall()
     finally:
         connection.close()
+# Purpose: Get search preferences from the user 
+def search_movies_prompt(user_id):
+    try:
+        #no filter is applied if its blank
+        title = input("Search title").strip()
+        genre=input("Genre:").strip()
+        year=input("Release year:").strip()
+        rating=input("Rating (1-5):").strip()
+        year=int(year)if year else None
+        rating=float(rating) if rating else None
+        if rating is not None and not 1<=rating <= 5:
+            raise ValueError("Rating must be between 1 and 5.")
+        print("Collections available: All, User, watchlist,watched, favorites") 
+        collection=input("Collection [all]:").strip().lower()  
+        collection = collection or "all"
+        if collection not in(
+            "all","personal", "watchlist","watched","favorites"
+        ):
+            raise ValueError("Invalid collection") 
+        print("Sort options: title,newest, oldest, genre, rating")
+        sort_by =("Sort by [title]:").strip().lower()
+        sort_by =sort_by or "title"
+        
+        results=search_movies(
+            user_id,title,genre,year,rating,sort_by,collection
+        )
+        display_movies(user_id,results=results)
+    except ValueError as error:
+        print(f'Invalid search:{error}')
