@@ -529,5 +529,26 @@ def get_statistics(user_id):
             reurn cursor.fetchall()
         finally: 
             connection.close()
-#Purpose: Display the cu
+#Purpose: Display the current users movies statiscs
+def display_statistics(user_id):
+    stats=get_statistics(user_id)
+    print("Movie statistics")
+    print("________________")
+    print(f"Total Movies{stats["total"]}")
+    print(f"Watched Movies:{stats["watched"]}")
+    print(f"WatchList:{stats["watchlist"]}")
+    print(f"Favorites:{stats["favorites"]}")
+    print(f"Rating Movies:{stats["rated"]}")
+    if stats["average_rating"] is None:
+        print("Average rating: Not rated")
+    else:
+        print(f"Average rating:{stats["average_rating"]}/5")
+print("Genre STATS")
+print("____________")
+genre=get_genre_statistics(user_id)
+if not genres:
+    print("No movies in your collection.")
+for genre in genres:
+    print(f"{genre["genre"]}:{genre["total"]} movies")
+    
             
