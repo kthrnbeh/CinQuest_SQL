@@ -355,3 +355,70 @@ def remove_movie_prompt(user_id):
             print("Movie not found in your collection")
     except ValueError:
         print("Please enter a valid movie ID.")
+#purpose Seach the catolog or personal collection using sort and filter preferences
+def search_movies(user_id=None,title="",genre="",year=None,min_rating=None,sort_by"title", collection='all'):
+    connection =get_connection()
+    try:
+        cursor =connection.cursor()
+        parameters =[]
+        #no user catelog search
+        if user_id is None:
+            query = """
+            SELECT m.movie_id,m.title,
+            m.release_year,m.genre
+            FROM movies as m
+            WHERE 1=1 """
+        #user catalog search
+        else:
+            query="""
+            SELECT m.movie_id,m.title,
+            m.release_year,m.genre, wh.rating,
+            wh.watched,wh.favorite,wh.date_watched,
+            wh.review
+            FROM movies as m
+            LEFT JOIN watch_history AS wh
+            ON m.movie_id=wh.movie_id
+            AND wh.user_id = ?
+            WHERE 1 = 1
+            """
+            
+    parameters.append(user_id)
+    #only show results for the personal collection
+    if collection =="personal":
+        query +="AND wh.entry_id IS NOT NULL"
+    elif collection =="watchlist":
+        query +="AND wh.watched=0"
+    elif collection =="watched":
+            query +="AND wh.watched=1"
+    elif collection =="favorites":
+            query +="AND wh.favorites=1"
+    #searches for partial matches
+    if title:
+        query += "AND m.title LIKE ?"
+        parameters.append(f"%{title}%")
+    if genre:
+        query +="AND m.genre=? COLLATE NOCASE"
+        parameters.append(genre)
+    if year is not None:
+        query += "AND m.release_year=?"
+        parameters.append(year)
+    if min_rating is not None:
+        if user_id is None:
+            raise ValueError("Select a user to filter by ratings.")
+        query += "AND wh.rating >=?"
+        parameters.append(min_rating)
+    # Allow sorting that's predefined
+    sorting={
+        "title":"m.title ASC",
+        "newest":"m.release_year DESC, m.title ASC",
+        "oldest":"m.release_year ASC, m.title ASC",
+        "genre":" m.genre ASC, m.title ASC",
+    }
+    if user_id is not None:
+        sorting["rating"] ="wh.rating DESC,m.title ASC"
+        query+="Order BY" + sorting.get(
+            sort_by, "m.title ASC"
+        )
+        return cursor.fetchall()
+    finally:
+        connection.close()
