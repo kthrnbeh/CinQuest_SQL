@@ -43,7 +43,7 @@ def seed_movies():
                 VALUES (?, ?, ?)
                 ON CONFLICT(title,release_year) DO NOTHING
             """, MOVIES)
-            cursor.execute("PRAGMA user_version")
+            cursor.execute("PRAGMA user_version = 1")
             connection.commit()
     finally:
         connection.close()
@@ -105,7 +105,7 @@ def get_movies():
             SELECT movie_id,title,release_year,genre
             FROM movies
             ORDER BY title ASC""")
-        return cursor.fetchone()
+        return cursor.fetchall()
     finally:
         connection.close()
 #get movie based off using an id
@@ -116,7 +116,8 @@ def get_movie(movie_id):
         cursor.execute("""
             SELECT  movie_id,title,release_year,genre
             FROM movies
-            WHERE movie_id""",(movie_id,))
+            WHERE movie_id =?""",(movie_id,))
+        return cursor.fetchall()
     finally:
         connection.close()
 # get the user personal movie collection

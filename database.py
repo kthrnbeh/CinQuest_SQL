@@ -49,7 +49,10 @@ def initialize_database():
                     REFERENCES movies(movie_id)
                     ON DELETE CASCADE
             );
+            CREATE UNIQUE INDEX IF NOT EXISTS unique_movie_title_year
+            ON movies(title, release_year)
           """)
+        
         # Save the database changes.
         connection.commit()
     finally:
