@@ -266,3 +266,12 @@ def edit_movie_prompt():
         print("Movie  updated successfully!")
         except (ValueError,sqlite3.IntegrityError) as error:
             print(f"unable to update movie: {error}")
+#Allow the user to delete movie info if they no longer need or want it. 
+def delete_movie_prompt():
+    display_movies()
+    try:
+        movie_id=int(input("Movie ID you would like to delete:"))
+        movie=get_movie(movie_id)
+        if movie is None:
+            print("Sorry movie not found.")
+            return
