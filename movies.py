@@ -475,4 +475,18 @@ def get_movies_by_date (user_id,start_date,end_date):
             JOIN watch_history AS wh
             ON m.movie_id=wh.movie_id
             WHERE wh.user_id =?
-            """)
+            """,(user_id,start_date,end_date))
+        return cursor.fetchall()
+    finally:
+        connection.close()
+#Purpose: allow the user to view date range
+def date_search_prompt(user_id):
+    try:
+        start_date = input("Start date YYYY-MM-DD:").strip()
+        end_date=input("End date YYYY-MM-DD").strip()
+        results = get_movies_by_date(
+            user_id, start_date, end_date
+        )
+        display_movies(user_id, results=results)
+    except ValueError as error:
+        print(f"Invalid date range:{error}")
