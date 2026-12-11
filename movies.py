@@ -490,3 +490,44 @@ def date_search_prompt(user_id):
         display_movies(user_id, results=results)
     except ValueError as error:
         print(f"Invalid date range:{error}")
+#Purpose: Movie statistics for the current user 
+def get_statistics(user_id):
+    connection = get_connection()
+    try:
+        cursor = connection.cursor()
+        cursor.execute("""
+            SELECT COUNT(*) AS total,
+            COUNT (CASE WHEN watched=1
+                   THEN 1 END) AS watched,
+            COUNT (CASE WHEN watched=0
+                               THEN 1 END) AS add_to_watchlist,
+            COUNT (CASE WHEN favorite=1
+                               THEN 1 END) AS favorites,
+            COUNT(rating) AS rated,
+            ROUND(AVG(rating),2)AS average_rating
+            
+            FROM watch_history
+            WHERE user_id =? 
+            """,(user_id,))
+            return cursor.fetchone()
+    finally:
+        connection.close()
+    #purpose:count User's movies within each genre
+    def get_genre_statistics(user_id):
+        connection = get_connection()
+        try:
+            cursor=connection.cursor()
+            cursor.execute("""
+                SELECT m.genre,
+                COUNT(*) AS total
+                FROM movies as m
+                JOIN watch_history as wh
+                ON m.movie.id = wh.movie_id
+                WHERE wh.user_id =?
+                GROUP by m.gere
+                ORDER BY total DESC, m.genre""",(user_id,))
+            reurn cursor.fetchall()
+        finally: 
+            connection.close()
+#Purpose: Display the cu
+            
