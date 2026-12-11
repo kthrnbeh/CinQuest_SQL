@@ -1,5 +1,6 @@
 # Purpose: Movie records and personal watchlist.
 import sqlite3
+from datetime import date
 from database import get_connection
 from datetime import date
 
@@ -117,7 +118,7 @@ def get_movie(movie_id):
             SELECT  movie_id,title,release_year,genre
             FROM movies
             WHERE movie_id =?""",(movie_id,))
-        return cursor.fetchall()
+        return cursor.fetchone()
     finally:
         connection.close()
 # get the user personal movie collection
@@ -132,7 +133,7 @@ def get_user_movies(user_id):
                 ON m.movie_id = wh.movie_id
                 WHERE wh.user_id=?
                 ORDER BY m.title ASC """, (user_id,))
-        return cursor.fetchone()
+        return cursor.fetchall()
     finally:
         connection.close()
 # correct existing movie info
@@ -226,7 +227,7 @@ def display_movies(user_id=None, collection="all"):
         elif collection == "watched":
             movies =[m for m in movies if m["watched"] ==1]
         elif collection == "favorites":
-            movies=[m for m in movies if m["watched"] ==2]
+            movies = [m for m in movies if m["favorite"] == 1]
     if not movies:
         print("No movies found")
         return
@@ -245,10 +246,10 @@ def display_movies(user_id=None, collection="all"):
             else:
                 stars = "★" * int(rating)
                 print(f"Rating: {stars} ({rating}/5)")
-        print(f'Watched:{"Yes" if movie["watched"] else "No"}')
-        print(f'Favorite{"Yes" if movie["favorite"] else "No"}')
-        print(f'Date Watched:{movie["date_watched"]or "N/A"}')
-        print (f'Review: {movie["review"] or "No review"}')
+            print(f'Watched:{"Yes" if movie["watched"] else "No"}')
+            print(f'Favorite: {"Yes" if movie["favorite"] else "No"}')
+            print(f'Date Watched: {movie["date_watched"] or "N/A"}')
+            print(f'Review: {movie["review"] or "No review"}')
         print("____________________________________")
         print(f"Total Movies{len(movies)}")
 #User to correct existing movie info
@@ -260,9 +261,9 @@ def edit_movie_prompt():
         if movie is None:
             print("Sorry. Movie not found.")
             return
-        title = input (f'Title[{movie["title"]}]:').strip or movie['title']
-        year = input (f'Year[{movie["release_year"]}]:').strip or movie['release_year']
-        genre = input (f'Genre[{movie["genre"]}]:').strip or movie['genre']
+        title = input(f'Title[{movie["title"]}]:').strip() or movie["title"]
+        year = input(f'Year[{movie["release_year"]}]:').strip() or movie["release_year"]
+        genre = input(f'Genre[{movie["genre"]}]:').strip() or movie["genre"]
         update_movie(movie_id,title,int(year),genre)
         print("Movie  updated successfully!")
     except (ValueError, sqlite3.IntegrityError) as error:
@@ -279,7 +280,7 @@ def delete_movie_prompt():
         print(f"Delete {movie['title']}?")
         print("This will delete from all collections.")
         confirm =input(f"Confirm {movie['title']}? deletion(y/n):")
-        if confirm.strip().lower =='y':
+        if confirm.strip().lower() == 'y':
             delete_movie(movie_id)
             print("Movie Removed from collection.")
     except (ValueError,sqlite3.IntegrityError)as error:
@@ -302,12 +303,11 @@ def rate_movie_prompt(user_id):
         rating_input = input(
             f"Rating 1 to 5 [{old_rating}] (input 0 to clear):"
         ).strip()
+        rating = old_rating
         if rating_input:
             rating = float(rating_input)
             if rating == 0:
                 rating = None
-            else:
-                rating = old_rating
         old_review = existing["review"] if existing else ""
         review = input(
             f"Review [{old_review or 'None'}]:"
@@ -346,6 +346,7 @@ def remove_movie_prompt(user_id):
     try:
         movie_id = int(input("Enter movie ID to remove: "))
         confirm = input("Remove from your personal collection? (y/n): ")
+        removed = False
         if confirm.strip().lower() == 'y':
             removed = remove_from_watchlist(user_id, movie_id)
         if removed:

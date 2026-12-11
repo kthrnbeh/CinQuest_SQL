@@ -1,7 +1,16 @@
 # Purpose: Start the application.
 from database import initialize_database
 from users import select_user
-from movies import (add_movie_prompt, add_movie_watchlist_prompt, seed_movies,display_movies,edit_movie_prompt,delete_movie_prompt,remove_movie_prompt)
+from movies import (
+    add_movie_prompt,
+    add_movie_watchlist_prompt,
+    seed_movies,
+    display_movies,
+    edit_movie_prompt,
+    delete_movie_prompt,
+    remove_movie_prompt,
+    rate_movie_prompt,
+)
 
 
 # Display the menu application options.
@@ -36,9 +45,9 @@ def main():
         if choice == "1":
             add_movie_prompt()
         elif choice == "2":
-            add_movie_watchlist_prompt(current_user_id)
+            display_movies()
         elif choice == "3":
-            edit_movie_prompt()
+            current_user_id = select_user()
         elif choice == "4":
             delete_movie_prompt()
         elif choice == "5":
