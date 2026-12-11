@@ -96,7 +96,7 @@ def add_movie_watchlist_prompt(user_id):
         print("Please enter valid movie_id")
     except sqlite3.IntegrityError:
         print("The movie or user doesn't exist.")
-#get every movie in the shared catelog
+# Get every movie in the shared catalog.
 def get_movies():
     connection =get_connection()
     try:
@@ -283,69 +283,73 @@ def delete_movie_prompt():
             print("Movie Removed from collection.")
     except (ValueError,sqlite3.IntegrityError)as error:
         print(f"unable to delete movie{error}")
-    #purpose: users personal rating or movie review given 
-    #input information using movie id like favorite, watched, rating, review. 
-    def rate_movie_prompt(user_id):
-        display_movies()
-        try:
-            movie_id = int(input(" please input a Movie ID to rate or review a movie:"))
-            if get_movie(movie_id) is None:
-                print("Movie not found.")
-                return
-            existing=next(
-                (m for m in get_user_movies(user_id)
-                 if m["movie_id"] == movie_id),
-                None
-            )
-            old_rating = existing["rating"] if existing else None 
-            rating_input = input(f"Rating 1 to 5 [{old_rating}] (input 0 to clear):").strip()
-            if  rating_input:
-                rating = float(rating_input)
-                if rating ==0:
-                    rating = None
-                else:
-                    rating = old_rating
-            old_review = existing ["review"] if existing else ""
-            review = input(
-                f"Review [{old_review or 'None'}]:").strip() or old_review
-            
-            old_watched=existing["watched"] if existing else 0
-            old_favorite = existing["favorite"] if existing else 0
-            
-            watched_input =input(
-                            f"Watched (1=Yes, 0 = No) [{old_watched}]:"
-                        ).strip()
-            favorite_input =input(
-                f"Favorite (1=Yes, 0 = No) [{old_favorite}]:"
-            ).strip()
-            watched =int(watched_input) if watched_input else old_watched
-            favorite=int(favorite_input) if favorite_input else old_favorite
-            date_watched =existing["date_watched"] if existing else None
-            if watched == 1:
-                default_date=data_watched or date.today().isoformat()
-                date_watched = input(f" Date watched YYYY-MM-DD [{default_date}]:").strip() or default_date
-            else: 
-                date_watched = None
-                
-            update_watch_history(
-                user_id, movie_id, rating,watched,date_watched,review,favorite
-            )
-            print("Personal movie information saved.")
-        except (ValueError.sqlite3.IntegrityError) as error: 
-            print(f" unable to save movie information" : {error})
+    # Purpose: Allow a user to rate or review a movie.
+    # Input information using the movie ID, such as favorite, watched, rating, or review.
+def rate_movie_prompt(user_id):
+    display_movies()
+    try:
+        movie_id = int(input("Please input a movie ID to rate or review a movie: "))
+        if get_movie(movie_id) is None:
+            print("Movie not found.")
+            return
+        existing = next(
+            (m for m in get_user_movies(user_id)
+             if m["movie_id"] == movie_id),
+            None
+        )
+        old_rating = existing["rating"] if existing else None
+        rating_input = input(
+            f"Rating 1 to 5 [{old_rating}] (input 0 to clear):"
+        ).strip()
+        if rating_input:
+            rating = float(rating_input)
+            if rating == 0:
+                rating = None
+            else:
+                rating = old_rating
+        old_review = existing["review"] if existing else ""
+        review = input(
+            f"Review [{old_review or 'None'}]:"
+        ).strip() or old_review
+
+        old_watched = existing["watched"] if existing else 0
+        old_favorite = existing["favorite"] if existing else 0
+
+        watched_input = input(
+            f"Watched (1=Yes, 0 = No) [{old_watched}]:"
+        ).strip()
+        favorite_input = input(
+            f"Favorite (1=Yes, 0 = No) [{old_favorite}]:"
+        ).strip()
+        watched = int(watched_input) if watched_input else old_watched
+        favorite = int(favorite_input) if favorite_input else old_favorite
+        date_watched = existing["date_watched"] if existing else None
+        if watched == 1:
+            default_date = date_watched or date.today().isoformat()
+            date_watched = input(
+                f"Date watched YYYY-MM-DD [{default_date}]:"
+            ).strip() or default_date
+        else:
+            date_watched = None
+
+        update_watch_history(
+            user_id, movie_id, rating, watched, date_watched, review, favorite
+        )
+        print("Personal movie information saved.")
+    except (ValueError, sqlite3.IntegrityError) as error:
+        print(f"Unable to save movie information: {error}")
             
 # Purpose: remove a movie from the personal collection of a user.
 def remove_movie_prompt(user_id):
     display_movies()
     try:
-        movie_id = int(input("Enter movie ID to remove:"))
-        confirm =input("Remove from your personal collection? (y/n):")
-        if confirm.strip().lower()=='y'
-         removed=remove_from_watchlist(user_id,movie_id)
+        movie_id = int(input("Enter movie ID to remove: "))
+        confirm = input("Remove from your personal collection? (y/n): ")
+        if confirm.strip().lower() == 'y':
+            removed = remove_from_watchlist(user_id, movie_id)
         if removed:
             print("Movie removed from your collection.")
         else:
             print("Movie not found in your collection")
     except ValueError:
         print("Please enter a valid movie ID.")
-        
