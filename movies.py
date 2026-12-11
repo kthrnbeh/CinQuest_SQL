@@ -1,6 +1,7 @@
 # Purpose: Movie records and personal watchlist.
 import sqlite3
 from database import get_connection
+from datetime import date
 
 #movie collection
 def add_movie(title,release_year,genre):
@@ -33,13 +34,16 @@ def seed_movies():
     connection = get_connection()
     try:
         cursor = connection.cursor()
-        cursor.execute("SELECT COUNT(*) FROM movies")
-        movie_count = cursor.fetchone()[0]
-        if movie_count == 0:
+        cursor.execute("PRAGMA user_version")
+        version=cursor.fetchone()[0]
+
+        if version == 0:
             cursor.executemany("""
                 INSERT INTO movies (title, release_year, genre)
                 VALUES (?, ?, ?)
+                ON CONFLICT(title,release_year) DO NOTHING
             """, MOVIES)
+            cursor.execute("PRAGMA user_version")
             connection.commit()
     finally:
         connection.close()
@@ -180,3 +184,31 @@ def remove_from_watchlist(user_id,movie_id):
         return cursor.rowcount
     finally:
         connection.close()
+# Purpose: Save a user's rating, review, watched status,
+# favorite status, and the date they watched a movie.       
+def update_watch_history (user_id, movie_id,rating,watched,date_watched, review,favorite):
+    if rating is not None and not 1 <= rating <=5:
+        raise ValueError("Rating must be between 1 and 5.")
+    if watched not in (0,1) or favorite not in (0,1):
+        raise ValueError("Watched and favorite must be 0 or 1")
+    if watched ==0:
+        date_watched = None
+    if date_watched:
+        date_watched = date.fromisoformat(date_watched).isoformat()
+    add_to_watchlist(user_id,movie_id)
+    connection =get_connection()
+    try: 
+        cursor=connection.cursor()
+        cursor.execute(""" 
+            UPDATE watch_history
+            SET rating =?
+            watched =?
+            date_watched =?
+            review=?
+            favorite=?
+            WHERE user_id=?
+            AND movie_id=?""",)(rating,watched,date_watched,review,favorite,user_id,movie_id)
+            connection.commit()
+                    return cursor.rowcount
+                finally:
+                    connection.close()
