@@ -1,4 +1,4 @@
-#Purpose: movie recod and personal watchlist
+# Purpose: Movie records and personal watchlist.
 import sqlite3
 from database import get_connection
 
@@ -27,21 +27,23 @@ def add_movie(title,release_year,genre):
         connection.close()
         
         
-#Make the file movie data work, so we have some movies already
+# Make the movie data work so we have some movies already.
 def seed_movies():
     from movie_data import MOVIES
-    connection=get_connection()
+    connection = get_connection()
     try:
-        cursor=connection.cursor()
-        cursor.execute("SELECT COUNT(*)FROM movies")
-        movie_count =cursor.fetchone()[0]
+        cursor = connection.cursor()
+        cursor.execute("SELECT COUNT(*) FROM movies")
+        movie_count = cursor.fetchone()[0]
         if movie_count == 0:
             cursor.executemany("""
-                INSERT INTO movies(title, realease_year,genre) VALUES(?,?,?)""",MOVIES)
+                INSERT INTO movies (title, release_year, genre)
+                VALUES (?, ?, ?)
+            """, MOVIES)
             connection.commit()
     finally:
         connection.close()
-#Let a user add a movie to the list
+# Let a user add a movie to the list.
 def add_movie_prompt():
     title = input("TITLE:").strip()
     genre=input("GENRE:").strip()
@@ -55,7 +57,7 @@ def add_movie_prompt():
         print(f"invalid movie info{error}")
     except sqlite3.IntegrityError as error:
         return None
-#connect to the users watchlist
+# Connect to the user's watchlist.
 def add_to_watchlist(user_id,movie_id):
     connection=get_connection()
     try:
@@ -77,7 +79,7 @@ def add_to_watchlist(user_id,movie_id):
         return True
     finally:
         connection.close()
-# Ask which movie the current user wants to track
+# Ask which movie the current user wants to track.
 def add_movie_watchlist_prompt(user_id):
     try:
         movie_id = int(input(" Enter movie_id:"))
@@ -88,3 +90,5 @@ def add_movie_watchlist_prompt(user_id):
             print("You already track this movie.")
     except ValueError:
         print("Please enter valid movie_id")
+    except sqlite3.IntegrityError:
+        print("The movie or user doesn't exist.")

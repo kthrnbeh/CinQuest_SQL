@@ -1,14 +1,14 @@
-#purpose: User individual profiles
+# Purpose: Create and manage individual user profiles.
 import sqlite3
 from database import get_connection
 
-# New User and Unique ID
+# Create a new user and return their unique ID.
 def create_user(username):
     if username is None:
         username = input("Enter a username: ")
     username = username.strip()
     if not username:
-        raise ValueError("username can't be empty")
+        raise ValueError("Username cannot be empty.")
     connection = get_connection()
     try:
         cursor = connection.cursor()
@@ -24,17 +24,16 @@ def create_user(username):
             INSERT INTO users(username)
             VALUES (?)""", (username,))
 
-        #permant save of user name
+        # Permanently save the username.
         connection.commit()
         return cursor.lastrowid #generated a user id
     finally:
         connection.close()
-#purpose find the user by username
+# Find the user by username.
 def get_user(username):
     connection =get_connection()
     try:
-        cursor =connection.cursor()
-        cursor.execute("""
+        cursor =connection.execute("""
             SELECT user_id,username
             FROM users
             WHERE username=?
@@ -43,7 +42,7 @@ def get_user(username):
 
     finally:
         connection.close()
-#select existing profile or create a new one
+# Select an existing profile or create a new one.
 def select_user():
     while True:
         username =input("Enter your username please:").strip()
@@ -61,4 +60,4 @@ def select_user():
                 print(f"Welcome, {username}!")
                 return user
             except (ValueError, sqlite3.IntegrityError) as error:
-                print(f"unable to create a profile: {error}")
+                print(f"Unable to create a profile: {error}")

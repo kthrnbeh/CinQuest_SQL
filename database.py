@@ -1,21 +1,21 @@
-#purpose make and manage the cinquest database
+# Purpose: Make and manage the CineQuest database.
 import sqlite3
 from pathlib import Path
-#storing the database beside the projects python files, guess I will find out what that means. 
-DATABASE_NAME = Path(__file__).resolve().parent/"movies.db"
+# Store the database beside the project's Python files.
+DATABASE_NAME = Path(__file__).resolve().parent / "movies.db"
 
-#the sQL lite database connection 
+# The SQLite database connection.
 def get_connection():
-    connection =sqlite3.connect(DATABASE_NAME)
-    connection.row_factory=sqlite3.Row
-    connection.execute("PRAGMA foreign_keys =ON")
+    connection = sqlite3.connect(DATABASE_NAME)
+    connection.row_factory = sqlite3.Row
+    connection.execute("PRAGMA foreign_keys = ON")
     return connection
 
-#Purpose tables for the cinequest app
+# Purpose: Create the tables for the CineQuest app.
 def initialize_database():
-    connection=get_connection()
+    connection = get_connection()
     try:
-        cursor =connection.cursor()
+        cursor = connection.cursor()
         cursor.executescript("""
             CREATE TABLE IF NOT EXISTS users(
                 user_id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -50,8 +50,8 @@ def initialize_database():
                     ON DELETE CASCADE
             );
           """)
-        #saving the database changes 
+        # Save the database changes.
         connection.commit()
     finally:
-        #end when the info is done being given
+        # Close the connection when finished.
         connection.close()
