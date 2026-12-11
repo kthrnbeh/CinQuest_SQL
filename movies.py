@@ -35,10 +35,10 @@ def seed_movies():
         cursor=connection.cursor()
         cursor.execute("SELECT COUNT(*)FROM movies")
         movie_count =cursor.fetchone()[0]
-        if movie_count =0:
+        if movie_count == 0:
             cursor.executemany("""
                 INSERT INTO movies(title, realease_year,genre) VALUES(?,?,?)""",MOVIES)
-                connection.commit()
+            connection.commit()
     finally:
         connection.close()
 #Let a user add a movie to the list

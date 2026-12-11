@@ -1,7 +1,9 @@
 #Purpose: Start the application
 from database import initialize_database
 from user import select_user
-from movies import add_movie_prompt, add_movie_watchlist_prompt
+from movies import (add_movie_prompt, add_movie_watchlist_prompt,seed_movies)
+
+
 #Displaying the menu application options
 def show_menu():
     print("Menu:")
@@ -11,6 +13,7 @@ def show_menu():
     print("4. Exit")
 def main():
     initialize_database()
+    seed_movies()
     print("________________________________")
     print("CineQuest Movies Info, AND MORE")
     print("________________________________")
