@@ -264,8 +264,8 @@ def edit_movie_prompt():
         genre = input (f'Genre[{movie["genre"]}]:').strip or movie['genre']
         update_movie(movie_id,title,int(year),genre)
         print("Movie  updated successfully!")
-        except (ValueError,sqlite3.IntegrityError) as error:
-            print(f"unable to update movie: {error}")
+    except (ValueError, sqlite3.IntegrityError) as error:
+        print(f"Unable to update movie: {error}")
 #Allow the user to delete movie info if they no longer need or want it. 
 def delete_movie_prompt():
     display_movies()
@@ -275,3 +275,11 @@ def delete_movie_prompt():
         if movie is None:
             print("Sorry movie not found.")
             return
+        print(f'Delete {movie['title']}?')
+        print("This will delete from all collections.")
+        confirm =input(f"Confirm {movie['title']}? deletion(y/n):")
+        if confirm.strip().lower =='y':
+            delete_movie(movie_id)
+            print("Movie Removed from collection.")
+    except (ValueError,sqlite3.IntegrityError)as error:
+        print(f"unable to delete movie{error}")
