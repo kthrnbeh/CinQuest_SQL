@@ -437,3 +437,32 @@ def add_watchlist(self):
             self.refresh_movies()
     except(ValueError,sqlite3.Error)as error:
                 messagebox.showerror(" To Watchlist Error",str(error))
+#Save user review, rating, favorites and if they have watched it status.
+def save_personal(self):
+    messagebox.showwarning("Select movie", "Select a movie first.")
+            return
+        try:
+            rating=self.rating.get().strip()
+            rating=float(rating) if rating else None
+            watched=self.watched.get()
+            watched_date=self.date_watched.get().strip()
+            if watched == 1 and not watched_date:
+                watched_date=date.today().isoformat()
+            if watched==0:
+                watched_date =None
+            review = self.review.get("1.0","end-1c")
+            movies.update_watch_history(
+                self.user_id,
+                self.selected_movie_id,
+                rating,
+                watched,
+                watched_date,
+                review,
+                self.favorite.get()
+            )
+            messagebox.showinfo("Success!", "Personal info updated.")
+            self.refresh_movies()
+        except(ValueError,sqlite3.Error)as error:
+                        messagebox.showerror(" Unable to save info",str(error))
+                
+          
