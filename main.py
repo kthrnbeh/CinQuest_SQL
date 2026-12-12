@@ -1,5 +1,6 @@
 # Purpose: Start the application.
 from database import initialize_database
+from interface import start_interface
 from users import select_user
 from movies import (
     add_movie_prompt,
