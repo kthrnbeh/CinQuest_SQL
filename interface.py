@@ -518,4 +518,9 @@ def switch_user(self):
         self.reset_search()
     except(ValueError,sqlite3.Error)as error:
                  messagebox.showerror("User Error",str(error))
-        
+
+#Start the interface and get the user
+def start_interface(user_id):
+    root =tk.TK()
+    app=CineQuestApp(root,user_id)
+    root.mainloop()
