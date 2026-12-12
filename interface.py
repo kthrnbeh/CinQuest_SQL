@@ -464,5 +464,25 @@ def save_personal(self):
             self.refresh_movies()
         except(ValueError,sqlite3.Error)as error:
                         messagebox.showerror(" Unable to save info",str(error))
-                
+#remove movie from your personal collection watchlist
+def remove_movie(self):
+    if self.selected_movie_id is None:
+            messagebox.showwarning("Select movie", "Select a movie first.")
+            return
+    confimed=messagebox.askyesno("Confirm Deletion:", "Delete this movie and all its personal records for All users?")
+        if confirmed:
+            try:
+                movies.remove_from_watchlist(
+                    self.user_id,
+                    self.selected_movie_id
+                    ) 
+                if not removed:
+                    messagebox.showinfo(
+                        "Not Found",
+                        "Movie was not part of your personal collection"
+                    )
+                self.refresh_movies()
+            except(ValueError,sqlite3.Error)as error:
+                        messagebox.showerror("Deletion Error",str(error))
+    
           
