@@ -213,11 +213,11 @@ class CineQuestApp:
             textvariable=self.stats_text,
             wraplength=1000,
         ).pack(pady=5)
-
+#THe user switch between their catalog and the main catalog
     def change_collection(self, collection):
         self.collection = collection
         self.refresh_movies()
-
+#Keeps the movies up to date
     def refresh_movies(self):
         try:
             year = self.search_year.get().strip()
@@ -239,7 +239,7 @@ class CineQuestApp:
             self.refresh_statistics()
         except (ValueError, sqlite3.Error) as error:
             messagebox.showerror("Search Error", str(error))
-
+#takes the moves from my data and displays it.
     def display_results(self, results):
         for row in self.table.get_children():
             self.table.delete(row)
@@ -261,7 +261,7 @@ class CineQuestApp:
                     movie["date_watched"] or "",
                 ),
             )
-
+#allows user to select a movie from the table and auto fills it so they can view or edit it. 
     def select_movie(self, event=None):
         selected = self.table.selection()
         if not selected:
@@ -296,7 +296,7 @@ class CineQuestApp:
             self.watched.set(0)
             self.favorite.set(0)
             self.date_watched.set("")
-
+#clears all the data
     def clear_form(self):
         self.selected_movie_id = None
         self.title.set("")
@@ -310,7 +310,7 @@ class CineQuestApp:
         selected = self.table.selection()
         if selected:
             self.table.selection_remove(*selected)
-
+#clears the search preferences
     def reset_search(self):
         self.search_title.set("")
         self.search_genre.set("")
@@ -318,7 +318,7 @@ class CineQuestApp:
         self.search_rating.set("")
         self.sort_by.set("title")
         self.refresh_movies()
-
+#retrieves the statistics and puts them on the bottom of the window
     def refresh_statistics(self):
         stats = movies.get_statistics(self.user_id)
         average = stats["average_rating"]
@@ -337,7 +337,7 @@ class CineQuestApp:
             f'Average: {average}\n'
             f'Genre: {genre_text or "No movies yet"}'
         )
-
+#These sections connect my Sql functions to buttons so I can add change and delete the info directly from the window
     def add_movie(self):
         try:
             movies.add_movie(
@@ -381,7 +381,7 @@ class CineQuestApp:
                 self.refresh_movies()
             except (ValueError, sqlite3.Error) as error:
                 messagebox.showerror("Deletion error", str(error))
-
+#allows user to take a movie in the catelog and add it to there own to watchlist
     def add_watchlist(self):
         if self.selected_movie_id is None:
             messagebox.showwarning("Select movie", "Select a movie first.")
@@ -401,7 +401,7 @@ class CineQuestApp:
             self.refresh_movies()
         except (ValueError, sqlite3.Error) as error:
             messagebox.showerror("Watchlist error", str(error))
-
+#allows users to be able to personalize the info 
     def save_personal(self):
         if self.selected_movie_id is None:
             messagebox.showwarning("Select movie", "Select a movie first.")
@@ -429,7 +429,7 @@ class CineQuestApp:
             self.refresh_movies()
         except (ValueError, sqlite3.Error) as error:
             messagebox.showerror("Unable to save info", str(error))
-
+# remove the movie from thier personal collection
     def remove_movie(self):
         if self.selected_movie_id is None:
             messagebox.showwarning("Select movie", "Select a movie first.")
@@ -452,7 +452,7 @@ class CineQuestApp:
                 self.refresh_movies()
             except (ValueError, sqlite3.Error) as error:
                 messagebox.showerror("Deletion error", str(error))
-
+#allows useres to enter a date range to see watched movies in that period
     def date_search(self):
         start = simpledialog.askstring(
             "Viewing dates", "Start date (YYYY-MM-DD):"
@@ -471,7 +471,7 @@ class CineQuestApp:
             self.display_results(results)
         except (ValueError, sqlite3.Error) as error:
             messagebox.showerror("Date error", str(error))
-
+#Switch the user. 
     def switch_user(self):
         username = simpledialog.askstring(
             "Switch user", "Enter your name:"
@@ -486,7 +486,7 @@ class CineQuestApp:
         except (ValueError, sqlite3.Error) as error:
             messagebox.showerror("User error", str(error))
 
-
+#opens the window/interface
 def start_interface(user_id):
     root = tk.Tk()
     app = CineQuestApp(root, user_id)
