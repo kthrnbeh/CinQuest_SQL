@@ -19,8 +19,8 @@ from movies import (
 def show_menu():
     print("Menu:")
     print("1. Add a movie")
-    print("2. Add a movie to my watchlist")
-    print("3. Switch user")
+    print("2. View all movies")
+    print("3. Edit a movie")
     print("4. Delete a movie")
     print("5. Add new movie to watchlist")
     print("6. view my personal collection")
@@ -53,7 +53,7 @@ def main():
         elif choice == "2":
             display_movies()
         elif choice == "3":
-            current_user_id = select_user()
+            edit_movie_prompt()
         elif choice == "4":
             delete_movie_prompt()
         elif choice == "5":

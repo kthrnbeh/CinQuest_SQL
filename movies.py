@@ -217,8 +217,10 @@ def update_watch_history (user_id, movie_id,rating,watched,date_watched, review,
         connection.close()
 
 # Display the shared catalog or users personal collection. watchlist, watched movies or favorites
-def display_movies(user_id=None, collection="all"):
-    if user_id is None:
+def display_movies(user_id=None, collection="all",results=None):
+    if reults is not None:
+        movies=results
+    elif user_id is None:
         movies=get_movies()
     else:
         movies=get_user_movies(user_id)
@@ -392,6 +394,8 @@ def search_movies(
             """
 
             parameters.append(user_id)
+        if user_id is None and collection !="all":
+            raise ValueError("Select a user to filter personal movies.")
         # Only show results for the personal collection.
         if collection == "personal":
             query += " AND wh.entry_id IS NOT NULL"
@@ -426,6 +430,7 @@ def search_movies(
         if user_id is not None:
             sorting["rating"] = "wh.rating DESC, m.title ASC"
         query += " ORDER BY " + sorting.get(sort_by, "m.title ASC")
+        cursor.execute(query.parameters)
         return cursor.fetchall()
     finally:
         connection.close()
@@ -449,7 +454,7 @@ def search_movies_prompt(user_id):
         ):
             raise ValueError("Invalid collection") 
         print("Sort options: title,newest, oldest, genre, rating")
-        sort_by =("Sort by [title]:").strip().lower()
+        sort_by =input("Sort by [title]:").strip().lower()
         sort_by =sort_by or "title"
         
         results=search_movies(
