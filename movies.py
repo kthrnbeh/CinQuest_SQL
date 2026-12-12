@@ -5,7 +5,7 @@ from database import get_connection
 from datetime import date
 
 #movie collection
-def add_movie(title,release_year,genre,content_rating="Unkown"):
+def add_movie(title,release_year,genre,content_rating="Unknown"):
     title=title.strip()
     genre=genre.strip()
     if not title or not genre:
@@ -21,7 +21,7 @@ def add_movie(title,release_year,genre,content_rating="Unkown"):
         cursor = connection.cursor()
         cursor.execute("""
             INSERT INTO movies(
-                title,release_year, genre)
+                title,release_year, genre,content_rating)
                 VALUES(?,?,?)""", (title, release_year, genre,content_rating))
         connection.commit()
         return cursor.lastrowid
@@ -103,7 +103,7 @@ def get_movies():
     try:
         cursor=connection.cursor()
         cursor.execute("""
-            SELECT movie_id,title,release_year,genre
+            SELECT movie_id,title,release_year,genre,content_rating
             FROM movies
             ORDER BY title ASC""")
         return cursor.fetchall()
@@ -115,7 +115,7 @@ def get_movie(movie_id):
     try:
         cursor = connection.cursor()
         cursor.execute("""
-            SELECT  movie_id,title,release_year,genre
+            SELECT movie_id,title,release_year,genre,content_rating
             FROM movies
             WHERE movie_id =?""",(movie_id,))
         return cursor.fetchone()
@@ -127,7 +127,7 @@ def get_user_movies(user_id):
     try:
         cursor =connection.cursor()
         cursor.execute("""
-            SELECT m.movie_id, m.title, m.release_year, m.genre, wh.entry_id, wh.rating,wh.watched,wh.date_watched, wh.review,wh.favorite
+            SELECT m.movie_id, m.title, m.release_year, m.genre, m.content_rating, wh.entry_id, wh.rating,wh.watched,wh.date_watched, wh.review,wh.favorite
             FROM movies AS m
             JOIN watch_history AS wh
                 ON m.movie_id = wh.movie_id
@@ -137,7 +137,7 @@ def get_user_movies(user_id):
     finally:
         connection.close()
 # correct existing movie info
-def update_movie(movie_id,title,release_year,genre):
+def update_movie(movie_id,title,release_year,genre,content_rating=None):
     title =title.strip()
     genre=genre.strip()
     if not title or not genre:
@@ -154,6 +154,7 @@ def update_movie(movie_id,title,release_year,genre):
             SET title = ?,
                 release_year = ?,
                 genre = ?
+                content_rating=COALESCE(?,content_rating)
             WHERE movie_id = ?
         """, (title, release_year, genre, movie_id))
         connection.commit()
@@ -375,7 +376,7 @@ def search_movies(
         if user_id is None:
             query = """
                 SELECT m.movie_id, m.title,
-                       m.release_year, m.genre
+                       m.release_year, m.genre, m.content_rating
                 FROM movies AS m
                 WHERE 1 = 1
             """
@@ -383,7 +384,7 @@ def search_movies(
         else:
             query = """
                 SELECT m.movie_id, m.title,
-                       m.release_year, m.genre, wh.rating,
+                       m.release_year, m.genre, m.content_rating, wh.rating,
                        wh.watched, wh.favorite, wh.date_watched,
                        wh.review
                 FROM movies AS m
@@ -474,7 +475,7 @@ def get_movies_by_date (user_id,start_date,end_date):
         cursor = connection.cursor()
         cursor.execute("""
             SELECT m.movie_id, m.title,
-            m.release_year, m.genre,
+            m.release_year, m.genre, m.content_rating,
             wh.rating, wh.watched, wh.favorite, wh.date_watched, wh.review
             FROM movies AS m
             JOIN watch_history AS wh
