@@ -502,4 +502,20 @@ def remove_movie(self):
             )
             self.display_results(results)
         except(ValueError,sqlite3.Error)as error:
-             messagebox.showerror("Deletion Error",str(error))
+             messagebox.showerror("Date Error",str(error))
+
+#Allow another user to open their personal collection
+def switch_user(self):
+    username=simpledialog.askstring(
+        "Switch User", "Enter your name:"
+    )
+    if username is None:
+        return
+    try:
+        self.user_id= create_user(username)
+        self.root.title(f"CineQuest-{username.strip()}")
+        self.collection ="all"
+        self.reset_search()
+    except(ValueError,sqlite3.Error)as error:
+                 messagebox.showerror("User Error",str(error))
+        
