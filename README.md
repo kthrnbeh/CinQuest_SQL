@@ -1,21 +1,26 @@
 # Overview
 
-{Important! Do not say in this section that this is college assignment. Talk about what you are trying to accomplish as a software engineer to further your learning.}
-
-{Provide a description of the software that you wrote and how it integrates with a SQL Relational Database. Describe how to use your program.}
-
-{Describe your purpose for writing this software.}
-
-{Provide a link to your YouTube demonstration. It should be a 4-5 minute demo of the software running, a walkthrough of the code, and a view of how created the Relational Database.}
+A SQL and python program that has a database of movies for users to review, make a list of, watch, to watch, and has the ability to be update, deleted, and added to your personal account instead of a main account. This was something I desired to make for a future project, that will need a database of movies, and information. My hope is that by learning more python, and SQl I will see ways to use that in my other programs needs. 
 
 [Software Demo Video](http://youtube.link.goes.here)
 
 # Relational Database
-
-{Describe the relational database you are using.}
-
-{Describe the structure (tables) of the relational database that you created.}
-
+SQLLIte is used with Python 3 to access the database and store the information locally in a file named movie.db
+Rational Databases:
+User_id
+Username
+movie_id 
+title 
+release_year 
+entry_id 
+starrating 
+watched
+date_watched 
+review 
+favorite 
+genre 
+SQL commands:
+SELECT,UPDATE,DELETE,INSERT,JOIN
 # Development Environment
 
 Visual Studio Code
@@ -53,6 +58,6 @@ W3Schools SQL Tutorial-https://docs.python.org/3/
 
 {Make a list of things that you need to fix, improve, and add in the future.}
 
-- Item 1
-- Item 2
-- Item 3
+- Track which streaming service each is on. 
+- Allow multiple genre, add actors, directors, and other info.
+- I would like it to look better and be more interactive I just don't have the time yet. 
