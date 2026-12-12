@@ -18,16 +18,36 @@
 
 # Development Environment
 
-{Describe the tools that you used to develop the software}
+Visual Studio Code
 
-{Describe the programming language that you used and any libraries.}
+Python 3
 
+SQLite
+
+Tkinter
+
+Git
+Python libraries used:
+
+sqlite3: Communicate with the relational database.
+
+pathlib: Manage the database file location.
+
+datetime: Manage and validate viewing dates.
+
+tkinter: Create the graphical interface.
+GitHub
 # Useful Websites
+CHATGPT -https://chatgpt.com/g/g-p-6b19a7b3848c8191a64421adae716009-movie-database/c/6b0f3fc2-5434-83e8-9718-b1b3ba9143b4
+Python Documentation-https://docs.python.org/3/
 
-{Make a list of websites that you found helpful in this project}
+Python SQLite Documentation-https://docs.python.org/3/
 
-- [Web Site Name](http://url.link.goes.here)
-- [Web Site Name](http://url.link.goes.here)
+SQLite Documentation-https://docs.python.org/3/
+
+Tkinter Documentation-https://docs.python.org/3/
+
+W3Schools SQL Tutorial-https://docs.python.org/3/
 
 # Future Work
 

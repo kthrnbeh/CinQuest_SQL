@@ -218,7 +218,7 @@ def update_watch_history (user_id, movie_id,rating,watched,date_watched, review,
 
 # Display the shared catalog or users personal collection. watchlist, watched movies or favorites
 def display_movies(user_id=None, collection="all",results=None):
-    if reults is not None:
+    if results is not None:
         movies=results
     elif user_id is None:
         movies=get_movies()
@@ -430,7 +430,7 @@ def search_movies(
         if user_id is not None:
             sorting["rating"] = "wh.rating DESC, m.title ASC"
         query += " ORDER BY " + sorting.get(sort_by, "m.title ASC")
-        cursor.execute(query.parameters)
+        cursor.execute(query, parameters)
         return cursor.fetchall()
     finally:
         connection.close()
