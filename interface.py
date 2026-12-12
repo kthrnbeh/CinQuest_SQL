@@ -421,3 +421,19 @@ def delete_movie(self):
         except(ValueError,sqlite3.Error)as error:
                     messagebox.showerror("Deletion Error",str(error))
                    
+def add_watchlist(self):
+    if self.selected_movie_id is None:
+        messagebox.showwarning("Select movie", "Select a movie first.")
+        return
+    try:
+        added= movies.add_to_watchlist(
+            self.user_id,
+            self.selected_movie_id
+        )
+        if added:
+            messagebox.showinfo("Success.", "Added to your personal collection!")
+        else:
+            messagebox.showinfo("This movie already exists","Movie is already tracked.")
+            self.refresh_movies()
+    except(ValueError,sqlite3.Error)as error:
+                messagebox.showerror(" To Watchlist Error",str(error))
