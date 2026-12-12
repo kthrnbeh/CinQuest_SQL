@@ -35,7 +35,7 @@ def show_menu():
     print("13. Search, filter and sort movies")
     print("14.Search by viewing date")
     print("15.View my movie stats ")
-    print("16.switch user")
+    print("16.Open graphical interface")
     print("17.Exit")
 def main():
 
@@ -81,7 +81,7 @@ def main():
         elif choice=="15":
             display_statistics(current_user_id)
         elif choice=="16":
-            current_user_id=select_user()
+            start_interface(current_user_id)
         elif choice=="17":
             print("Thans for using CineQuest!")
             break
