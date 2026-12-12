@@ -14,8 +14,8 @@ class CineQuestApp:
         self.selected_movie_id = None
         self.collection = "all"
         self.root.title("CineQuest Movies")
-        self.root.geometry("1150x850")
-        self.root.minsize(950, 800)
+        self.root.geometry("1150x700")
+        self.root.minsize(950, 600)
         self.root.configure(bg="#202630")
         self.build_interface()
         self.refresh_movies()
@@ -195,7 +195,7 @@ class CineQuestApp:
             ("Add to Watchlist", self.add_watchlist),
             ("Save Personal info", self.save_personal),
             ("Remove from Collection", self.remove_movie),
-            ("Clear Form", self.clear_form),
+            ("New/Clear Form", self.clear_form),
             ("Date Range", self.date_search),
         ]
         for label, function in buttons:
