@@ -458,7 +458,7 @@ def search_movies_prompt(user_id):
         display_movies(user_id,results=results)
     except ValueError as error:
         print(f'Invalid search:{error}')
-#Purpose Make so you can get a movie in search in a date range 
+# Purpose: Search for movies within a date range.
 def get_movies_by_date (user_id,start_date,end_date):
     start_date = date.fromisoformat(start_date).isoformat()
     end_date = date.fromisoformat(end_date).isoformat()
@@ -466,11 +466,11 @@ def get_movies_by_date (user_id,start_date,end_date):
         raise ValueError("Start date must be before or equal to end date. ")
     connection =get_connection()
     try:
-        cursor =connection.cursor()
-        cursor.execute(""" 
+        cursor = connection.cursor()
+        cursor.execute("""
             SELECT m.movie_id, m.title,
             m.release_year, m.genre,
-            wh.ratings,wh.watched,wh.favorites,wh.date_watched,wh.review
+            wh.rating, wh.watched, wh.favorite, wh.date_watched, wh.review
             FROM movies AS m
             JOIN watch_history AS wh
             ON m.movie_id=wh.movie_id
@@ -479,7 +479,7 @@ def get_movies_by_date (user_id,start_date,end_date):
         return cursor.fetchall()
     finally:
         connection.close()
-#Purpose: allow the user to view date range
+# Purpose: Allow the user to view a date range.
 def date_search_prompt(user_id):
     try:
         start_date = input("Start date YYYY-MM-DD:").strip()
@@ -490,7 +490,7 @@ def date_search_prompt(user_id):
         display_movies(user_id, results=results)
     except ValueError as error:
         print(f"Invalid date range:{error}")
-#Purpose: Movie statistics for the current user 
+# Purpose: Movie statistics for the current user.
 def get_statistics(user_id):
     connection = get_connection()
     try:
@@ -499,8 +499,8 @@ def get_statistics(user_id):
             SELECT COUNT(*) AS total,
             COUNT (CASE WHEN watched=1
                    THEN 1 END) AS watched,
-            COUNT (CASE WHEN watched=0
-                               THEN 1 END) AS add_to_watchlist,
+             COUNT (CASE WHEN watched=0
+                               THEN 1 END) AS watchlist,
             COUNT (CASE WHEN favorite=1
                                THEN 1 END) AS favorites,
             COUNT(rating) AS rated,
@@ -508,47 +508,48 @@ def get_statistics(user_id):
             
             FROM watch_history
             WHERE user_id =? 
-            """,(user_id,))
-            return cursor.fetchone()
+             """, (user_id,))
+        return cursor.fetchone()
     finally:
         connection.close()
-    #purpose:count User's movies within each genre
-    def get_genre_statistics(user_id):
-        connection = get_connection()
-        try:
-            cursor=connection.cursor()
-            cursor.execute("""
-                SELECT m.genre,
-                COUNT(*) AS total
-                FROM movies as m
-                JOIN watch_history as wh
-                ON m.movie.id = wh.movie_id
-                WHERE wh.user_id =?
-                GROUP by m.gere
-                ORDER BY total DESC, m.genre""",(user_id,))
-            reurn cursor.fetchall()
-        finally: 
-            connection.close()
-#Purpose: Display the current users movies statiscs
+
+# Purpose: Count the user's movies within each genre.
+def get_genre_statistics(user_id):
+    connection = get_connection()
+    try:
+        cursor = connection.cursor()
+        cursor.execute("""
+            SELECT m.genre,
+                   COUNT(*) AS total
+            FROM movies AS m
+            JOIN watch_history AS wh
+                ON m.movie_id = wh.movie_id
+            WHERE wh.user_id = ?
+            GROUP BY m.genre
+            ORDER BY total DESC, m.genre
+        """, (user_id,))
+        return cursor.fetchall()
+    finally:
+        connection.close()
+
+# Purpose: Display the current user's movie statistics.
 def display_statistics(user_id):
-    stats=get_statistics(user_id)
+    stats = get_statistics(user_id)
     print("Movie statistics")
     print("________________")
-    print(f"Total Movies{stats["total"]}")
-    print(f"Watched Movies:{stats["watched"]}")
-    print(f"WatchList:{stats["watchlist"]}")
-    print(f"Favorites:{stats["favorites"]}")
-    print(f"Rating Movies:{stats["rated"]}")
+    print(f'Total Movies: {stats["total"]}')
+    print(f'Watched Movies: {stats["watched"]}')
+    print(f'Watchlist: {stats["watchlist"]}')
+    print(f'Favorites: {stats["favorites"]}')
+    print(f'Rated Movies: {stats["rated"]}')
     if stats["average_rating"] is None:
         print("Average rating: Not rated")
     else:
-        print(f"Average rating:{stats["average_rating"]}/5")
-print("Genre STATS")
-print("____________")
-genre=get_genre_statistics(user_id)
-if not genres:
-    print("No movies in your collection.")
-for genre in genres:
-    print(f"{genre["genre"]}:{genre["total"]} movies")
-    
-            
+        print(f'Average rating: {stats["average_rating"]}/5')
+    print("Genre Statistics")
+    print("________________")
+    genres = get_genre_statistics(user_id)
+    if not genres:
+        print("No movies in your collection.")
+    for genre in genres:
+        print(f'{genre["genre"]}: {genre["total"]} movies')

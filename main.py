@@ -10,6 +10,8 @@ from movies import (
     delete_movie_prompt,
     remove_movie_prompt,
     rate_movie_prompt,
+    search_movies_prompt,
+    date_search_prompt,display_statistics
 )
 
 
@@ -27,9 +29,13 @@ def show_menu():
     print("9. View my favorites ")
     print("10. Rate, review and update a movie")
     print("11. Remove a movie from my collection")
-    print("\n___Application___")
+    print("_______")
     print("12. switch user")
-    print("13.Exit")
+    print("13. Search, filter and sort movies")
+    print("14.Search by viewing date")
+    print("15.View my movie stats ")
+    print("16.switch user")
+    print("17.Exit")
 def main():
 
     initialize_database()
@@ -67,8 +73,15 @@ def main():
             remove_movie_prompt(current_user_id)
         elif choice == "12":
             current_user_id = select_user()
-        elif choice == "13":
-            print("Thank you for using CineQuest!")
+         elif choice == "13":
+            search_movies_prompt(current_user_id)
+        elif choice=="14":
+            date_search_prompt(current_user_id)
+        elif choice=="15":
+            display_statistics(current_user_id)
+        elif choice=="16":
+        elif choice=="17":
+            print("Thans for using CineQuest!")
             break
         else:
             print("Invalid choice. Try again.")
