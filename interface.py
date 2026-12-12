@@ -1,107 +1,240 @@
-#purpose: User a graphical way to interact with our Ciniquest 
-import tkinter as tk 
-from tkinter import ttk, messagebox,simpledialog
+# Purpose: Use a graphical interface to interact with CineQuest.
+import tkinter as tk
+from tkinter import ttk, messagebox, simpledialog
 import sqlite3
-from datetime import date 
-import movies 
+from datetime import date
+import movies
 from users import create_user
 
-#purpose:design the window 
-
+# Purpose: Design the window.
 class CineQuestApp:
-    def __int__(self,root,user_id):
+    def __init__(self, root, user_id):
         self.root = root
         self.user_id = user_id
-        self.selected_movie_id =None
-        self.collection ='all'
+        self.selected_movie_id = None
+        self.collection = "all"
         self.root.title("CineQuest Movies")
-        self.root.geometry("1150X850")self.root.minsize(950,800)
+        self.root.geometry("1150x850")
+        self.root.minsize(950, 800)
         self.root.configure(bg="#202630")
         self.build_interface()
         self.refresh_movies()
-#pupose:buttons and input fields on the window
-def build_interface(self):
-    style.ttk.Style()
-    style.theme_use("clam")
-    style.configure("Treeview, rowheight=25, font("Arial",10)")
-    style.configure(Treeview.Heading, font=("Arial",10,"bold"))
-    tk.Label(
-        self.root,
-        text="CineQuest"
-        font=("Georgia",20,"bold")
-        bg="#202630"
-        fg="#F1C76D"
-    ).pack(pady=5)
-    tk.Label(
-        self.root,
-        text="Movie Collection"
-        bg="#202630"
-        fg="white"
-    ).pack(pady=3)
-    navigation =ttk.Frame(self.root)
-    navigation.pack(fill="x",padx=15,pady=8)   
-    #purpose: buttons for movie collection
-    collections=[
-        ("Movie Catalog","all"),
-        ("My Collection","personal"),
-        (" TO Watchlist","watchlist"),
-        ("Watched","watched"),
-        ("Favorites","favorites"),
-    ]   
-    for label, collection in collections:
-        ttk.Button(navigation, text=label,
-                   command=lambda c=collection:self.change_collection(c)).pack(side="left",padx=4)
-        ttk.Button(navigation, text="Switch User",
-                   command=self.switch_user).pack(side="right", padx=4)
 
-#search controls
-search_frame=ttk.Frame(self.root)
-search_frame.pack(fill='x',padx=15,pady=5)
-self.search_title=tk.StringVar()
-self.search_genre=tk.StringVar()
-self.search_year=tk.StringVar()
-self.search_rating=tk.StringVar()
-self.sort_by=tk.StringVar(value="title")
-ttk.Label(search_frame,text="Title").pack(side="left")
-tk.Entry(
-    search_frame,
-    textvariable.search_title,
-    width=18
-).pack(side="left",padx=4)
-ttk.Label (search_frame,text="Genre").pack(side="left")
-ttk.Entry(
-    search_frame,
-    textvariable=self.search_genre,
-    width=12
-).pack(side="left",padx=4)
-ttk.Label(search_frame, text="Year").pack(side="left")
-ttk.Entry(
-    search_frame,
-    textvariable=self.search_year,
-    width=6
-).pack(side="left",padx=4)
-ttk.Label(search_frame,text="Rating").pack(side="left")
-ttk.Entry(
-    search_frame,
-    textvariable=self.search_rating,
-    width=5
-).pack(side="left",padx=4)
+    # Purpose: Create buttons and input fields on the window.
+    def build_interface(self):
+        style = ttk.Style()
+        style.theme_use("clam")
+        style.configure("Treeview", rowheight=25, font=("Arial", 10))
+        style.configure("Treeview.Heading", font=("Arial", 10, "bold"))
+        tk.Label(
+            self.root,
+            text="CineQuest",
+            font=("Georgia", 20, "bold"),
+            bg="#202630",
+            fg="#F1C76D",
+        ).pack(pady=5)
+        tk.Label(
+            self.root,
+            text="Movie Collection",
+            bg="#202630",
+            fg="white",
+        ).pack(pady=3)
+        navigation = ttk.Frame(self.root)
+        navigation.pack(fill="x", padx=15, pady=8)
+        # Purpose: Add buttons for the movie collection.
+        collections = [
+            ("Movie Catalog", "all"),
+            ("My Collection", "personal"),
+            ("To Watchlist", "watchlist"),
+            ("Watched", "watched"),
+            ("Favorites", "favorites"),
+        ]
+        for label, collection in collections:
+            ttk.Button(
+                navigation,
+                text=label,
+                command=lambda c=collection: self.change_collection(c),
+            ).pack(side="left", padx=4)
+        ttk.Button(
+            navigation,
+            text="Switch User",
+            command=self.switch_user,
+        ).pack(side="right", padx=4)
 
-#user able to choose from a list
-ttk.Combobox(
-    search_frame,
-    textvariable=self.sort_by,
-    values=["title","newest","oldest","genre","rating"],
-    state="readonly",
-    width=9
-).pack(side ="left",padx=5)
-ttk.Button(
-    search_frame,
-    text="Search",
-    command=self.refresh_movies
-).pack(side="left",padx=4)
-ttk.Button(
-    search_frame,
-    text="Reset",
-    command=self.reset_search
-).pack(side="left",padx=4)
+        # Search controls.
+        search_frame = ttk.Frame(self.root)
+        search_frame.pack(fill="x", padx=15, pady=5)
+        self.search_title = tk.StringVar()
+        self.search_genre = tk.StringVar()
+        self.search_year = tk.StringVar()
+        self.search_rating = tk.StringVar()
+        self.sort_by = tk.StringVar(value="title")
+        ttk.Label(search_frame, text="Title").pack(side="left")
+        tk.Entry(
+            search_frame,
+            textvariable=self.search_title,
+            width=18,
+        ).pack(side="left", padx=4)
+        ttk.Label(search_frame, text="Genre").pack(side="left")
+        ttk.Entry(
+            search_frame,
+            textvariable=self.search_genre,
+            width=12,
+        ).pack(side="left", padx=4)
+        ttk.Label(search_frame, text="Year").pack(side="left")
+        ttk.Entry(
+            search_frame,
+            textvariable=self.search_year,
+            width=6,
+        ).pack(side="left", padx=4)
+        ttk.Label(search_frame, text="Rating").pack(side="left")
+        ttk.Entry(
+            search_frame,
+            textvariable=self.search_rating,
+            width=5,
+        ).pack(side="left", padx=4)
+
+        # Allow the user to choose from a list.
+        ttk.Combobox(
+            search_frame,
+            textvariable=self.sort_by,
+            values=["title", "newest", "oldest", "genre", "rating"],
+            state="readonly",
+            width=9,
+        ).pack(side="left", padx=5)
+        ttk.Button(
+            search_frame,
+            text="Search",
+            command=self.refresh_movies,
+        ).pack(side="left", padx=4)
+        ttk.Button(
+            search_frame,
+            text="Reset",
+            command=self.reset_search,
+        ).pack(side="left", padx=4)
+
+        # Movie table.
+        table_frame = ttk.Frame(self.root)
+        table_frame.pack(fill="both", expand=True, padx=15, pady=8)
+        columns = (
+            "id", "title", "year", "genre", "rating", "watched", "favorites", "date"
+        )
+        # Display information rows and columns.
+        self.table = ttk.Treeview(
+            table_frame,
+            columns=columns,
+            show="headings",
+            selectmode="browse",
+            height=8,
+        )
+        headings = [
+            ("id", "ID", 45),
+            ("title", "Movie Title", 290),
+            ("year", "Year", 65),
+            ("genre", "Genre", 110),
+            ("rating", "Rating", 65),
+            ("watched", "Watched", 75),
+            ("favorite", "Favorite", 110),
+        ]
+        # Column headings and widths.
+        for column, heading, width in headings:
+            self.table.heading(column, text=heading)
+            self.table.column(column, width=width)
+
+        # Move the scroll bar to see movie lists.
+        scrollbar = ttk.Scrollbar(
+            table_frame,
+            orient="vertical",
+            command=self.table.yview,
+        )
+        self.table.configure(yscrollcommand=scrollbar.set)
+        scrollbar.pack(side="right", fill="y")
+        self.table.pack(side="left", fill="both", expand=True)
+        # Select a movie when it is selected.
+        self.table.bind(
+            "<<TreeviewSelect>>",
+            self.select_movie,
+        )
+
+        # Movie editing form.
+        form = ttk.LabelFrame(
+            self.root,
+            text="Movie Info",
+        )
+        form.pack(fill="x", padx=15, pady=5)
+        # Variables store the information if edited.
+        self.title = tk.StringVar()
+        self.year = tk.StringVar()
+        self.genre = tk.StringVar()
+        self.rating = tk.StringVar()
+        self.date_watched = tk.StringVar()
+        self.watched = tk.IntVar(value=0)
+        self.favorite = tk.IntVar(value=0)
+        fields = [
+            ("Title", self.title),
+            ("Release Year", self.year),
+            ("Genre", self.genre),
+            ("Rating (1-5)", self.rating),
+            ("Date (YYYY-MM-DD)", self.date_watched),
+        ]
+        for row, (label, variable) in enumerate(fields):
+            ttk.Label(
+                form, text=label
+            ).grid(row=row, column=0, padx=5, pady=2, sticky="w")
+            ttk.Entry(
+                form,
+                textvariable=variable,
+                width=30,
+            ).grid(row=row, column=1, padx=5, pady=2)
+            ttk.Checkbutton(
+                form,
+                text="Watched",
+                variable=self.watched,
+            ).grid(row=0, column=2, padx=10)
+            ttk.Checkbutton(
+                form,
+                text="Favorite",
+                variable=self.favorite,
+            ).grid(row=1, column=2, padx=10)
+            ttk.Label(
+                form,
+                text="Review",
+            ).grid(row=0, column=3, sticky="w")
+            self.review = tk.Text(form, height=5, width=38)
+            self.review.grid(
+                row=1, column=3, rowspan=4, padx=5, pady=3, sticky="nsew"
+            )
+            form.columnconfigure(3, weight=1)
+
+        # Action buttons.
+        actions = ttk.Frame(self.root)
+        actions.pack(fill="x", padx=15, pady=5)
+        buttons = [
+            ("Add Movie", self.add_movie),
+            ("Edit Movie", self.edit_movie),
+            ("Delete Movie", self.delete_movie),
+            ("Add to Watchlist", self.add_watchlist),
+            ("Save Rating", self.save_personal),
+            ("Remove from Collection", self.remove_movie),
+            ("Clear Form", self.clear_form),
+            ("Date Range", self.date_search),
+        ]
+        for label, function in buttons:
+            ttk.Button(
+                actions,
+                text=label,
+                command=function,
+            ).pack(side="left", padx=2, pady=3)
+
+        # Statistics.
+        stats_frame = ttk.LabelFrame(
+            self.root,
+            text="Movie Statistics",
+        )
+        stats_frame.pack(fill="x", padx=15, pady=5)
+        self.stats_text = tk.StringVar()
+        ttk.Label(
+            stats_frame,
+            textvariable=self.stats_text,
+            wraplength=1000,
+        ).pack(pady=5)
