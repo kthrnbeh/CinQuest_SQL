@@ -484,5 +484,22 @@ def remove_movie(self):
                 self.refresh_movies()
             except(ValueError,sqlite3.Error)as error:
                         messagebox.showerror("Deletion Error",str(error))
-    
-          
+    #Search through personal movies using a date range
+    def date_search(self):
+        start = simpledialog.askstring(
+            "Viewing Dates", "Start date(YYYY-MM-DD):"
+        )
+        if start is None:
+            return
+        end=simpledialog.askstring(
+            "Viewing Dates", "End date(YYYY-MM-DD)"
+        )
+        if end is None:
+              return
+        try:
+            results = movies.get_movies_by_date(
+                self.user_id, start.strip(), end.strip()
+            )
+            self.display_results(results)
+        except(ValueError,sqlite3.Error)as error:
+             messagebox.showerror("Deletion Error",str(error))
