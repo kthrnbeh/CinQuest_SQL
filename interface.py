@@ -408,4 +408,16 @@ def refresh_movies(self):
         except(ValueError,sqlite3.Error)as error:
             messagebox.showerror("Unable to Edit Movie",str(error))
             
-            
+#Delete from the main catalog
+def delete_movie(self):
+    if self.seleted_movie_id is None:
+        messagebox.showwarning("Select Movie", "Select a movie first")
+        return
+    confimed=messagebox.askyesno("Confirm Deletion:", "Delete this movie and all its personal records for All users?")
+    if confirmed:
+        try:
+            movies.delete_movie(self.selected_movie_id) 
+            self.refresh_movies()
+        except(ValueError,sqlite3.Error)as error:
+                    messagebox.showerror("Deletion Error",str(error))
+                   
