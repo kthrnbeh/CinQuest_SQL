@@ -83,7 +83,7 @@ def main():
         elif choice=="16":
             start_interface(current_user_id)
         elif choice=="17":
-            print("Thans for using CineQuest!")
+            print("Thanks for using CineQuest!")
             break
         else:
             print("Invalid choice. Try again.")
