@@ -85,7 +85,7 @@ class CineQuestApp:
             textvariable=self.search_year,
             width=6,
         ).pack(side="left", padx=4)
-        ttk.Label(search_frame, text="Rating").pack(side="left")
+        ttk.Label(search_frame, text="Star Rating").pack(side="left")
         ttk.Entry(
             search_frame,
             textvariable=self.search_rating,
@@ -126,7 +126,7 @@ class CineQuestApp:
             ("title", "Movie Title", 290),
             ("year", "Year", 65),
             ("genre", "Genre", 110),
-            ("rating", "Rating", 65),
+            ("rating", "Star Rating", 65),
             ("watched", "Watched", 75),
             ("favorite", "Favorite", 75),
             ("date","Date Watched",110)
@@ -157,7 +157,7 @@ class CineQuestApp:
             ("Title", self.title),
             ("Release Year", self.year),
             ("Genre", self.genre),
-            ("Rating (1-5)", self.rating),
+            ("Star Rating (1-5)", self.rating),
             ("Date (YYYY-MM-DD)", self.date_watched),
         ]
         for row, (label, variable) in enumerate(fields):
@@ -225,7 +225,7 @@ class CineQuestApp:
             year = int(year) if year else None
             rating = float(rating) if rating else None
             if rating is not None and not 1 <= rating <= 5:
-                raise ValueError("Rating must be between 1 and 5.")
+                raise ValueError("Star rating must be between 1 and 5.")
             results = movies.search_movies(
                 user_id=self.user_id,
                 title=self.search_title.get().strip(),

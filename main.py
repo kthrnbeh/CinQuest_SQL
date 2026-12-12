@@ -44,7 +44,7 @@ def main():
     print("________________________________")
     print("CineQuest Movies Info, AND MORE")
     print("________________________________")
-    print("Ratings, thoughts, and genre")
+    print("Star ratings, thoughts, and genre")
     current_user_id = select_user()
     while True:
         show_menu()

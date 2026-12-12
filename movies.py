@@ -186,11 +186,11 @@ def remove_from_watchlist(user_id,movie_id):
         return cursor.rowcount
     finally:
         connection.close()
-# Purpose: Save a user's rating, review, watched status,
+# Purpose: Save a user's star rating, review, watched status,
 # favorite status, and the date they watched a movie.       
 def update_watch_history (user_id, movie_id,rating,watched,date_watched, review,favorite):
     if rating is not None and not 1 <= rating <=5:
-        raise ValueError("Rating must be between 1 and 5.")
+        raise ValueError("Star rating must be between 1 and 5.")
     if watched not in (0,1) or favorite not in (0,1):
         raise ValueError("Watched and favorite must be 0 or 1")
     if watched ==0:
@@ -244,10 +244,10 @@ def display_movies(user_id=None, collection="all",results=None):
         if user_id is not None:
             rating = movie["rating"]
             if rating is None:
-                print("Rating: Not Rated")
+                print("Star rating: Not Rated")
             else:
                 stars = "★" * int(rating)
-                print(f"Rating: {stars} ({rating}/5)")
+                print(f"Star rating: {stars} ({rating}/5)")
             print(f'Watched:{"Yes" if movie["watched"] else "No"}')
             print(f'Favorite: {"Yes" if movie["favorite"] else "No"}')
             print(f'Date Watched: {movie["date_watched"] or "N/A"}')
@@ -288,7 +288,7 @@ def delete_movie_prompt():
     except (ValueError,sqlite3.IntegrityError)as error:
         print(f"unable to delete movie{error}")
     # Purpose: Allow a user to rate or review a movie.
-    # Input information using the movie ID, such as favorite, watched, rating, or review.
+    # Input information using the movie ID, such as favorite, watched, star rating, or review.
 def rate_movie_prompt(user_id):
     display_movies()
     try:
@@ -303,7 +303,7 @@ def rate_movie_prompt(user_id):
         )
         old_rating = existing["rating"] if existing else None
         rating_input = input(
-            f"Rating 1 to 5 [{old_rating}] (input 0 to clear):"
+            f"Star rating 1 to 5 [{old_rating}] (input 0 to clear):"
         ).strip()
         rating = old_rating
         if rating_input:
@@ -417,7 +417,7 @@ def search_movies(
             parameters.append(year)
         if min_rating is not None:
             if user_id is None:
-                raise ValueError("Select a user to filter by ratings.")
+                raise ValueError("Select a user to filter by star ratings.")
             query += " AND wh.rating >= ?"
             parameters.append(min_rating)
         # Allow predefined sorting.
@@ -441,11 +441,11 @@ def search_movies_prompt(user_id):
         title = input("Search title").strip()
         genre=input("Genre:").strip()
         year=input("Release year:").strip()
-        rating=input("Rating (1-5):").strip()
+        rating=input("Star rating (1-5):").strip()
         year=int(year)if year else None
         rating=float(rating) if rating else None
         if rating is not None and not 1<=rating <= 5:
-            raise ValueError("Rating must be between 1 and 5.")
+            raise ValueError("Star rating must be between 1 and 5.")
         print("Collections available: All, User, watchlist,watched, favorites") 
         collection=input("Collection [all]:").strip().lower()  
         collection = collection or "all"
@@ -453,7 +453,7 @@ def search_movies_prompt(user_id):
             "all","personal", "watchlist","watched","favorites"
         ):
             raise ValueError("Invalid collection") 
-        print("Sort options: title,newest, oldest, genre, rating")
+        print("Sort options: title, newest, oldest, genre, star rating")
         sort_by =input("Sort by [title]:").strip().lower()
         sort_by =sort_by or "title"
         
@@ -551,9 +551,9 @@ def display_statistics(user_id):
     print(f'Favorites: {stats["favorites"]}')
     print(f'Rated Movies: {stats["rated"]}')
     if stats["average_rating"] is None:
-        print("Average rating: Not rated")
+        print("Average star rating: Not rated")
     else:
-        print(f'Average rating: {stats["average_rating"]}/5')
+        print(f'Average star rating: {stats["average_rating"]}/5')
     print("Genre Statistics")
     print("________________")
     genres = get_genre_statistics(user_id)
