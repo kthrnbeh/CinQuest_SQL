@@ -73,7 +73,7 @@ def main():
             remove_movie_prompt(current_user_id)
         elif choice == "12":
             current_user_id = select_user()
-         elif choice == "13":
+        elif choice == "13":
             search_movies_prompt(current_user_id)
         elif choice=="14":
             date_search_prompt(current_user_id)
