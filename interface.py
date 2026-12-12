@@ -193,7 +193,7 @@ class CineQuestApp:
             ("Edit Movie", self.edit_movie),
             ("Delete Movie", self.delete_movie),
             ("Add to Watchlist", self.add_watchlist),
-            ("Save Rating", self.save_personal),
+            ("Save Personal info", self.save_personal),
             ("Remove from Collection", self.remove_movie),
             ("Clear Form", self.clear_form),
             ("Date Range", self.date_search),
