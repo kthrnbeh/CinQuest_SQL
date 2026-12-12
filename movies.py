@@ -5,7 +5,7 @@ from database import get_connection
 from datetime import date
 
 #movie collection
-def add_movie(title,release_year,genre):
+def add_movie(title,release_year,genre,content_rating="Unkown"):
     title=title.strip()
     genre=genre.strip()
     if not title or not genre:
@@ -22,7 +22,7 @@ def add_movie(title,release_year,genre):
         cursor.execute("""
             INSERT INTO movies(
                 title,release_year, genre)
-                VALUES(?,?,?)""", (title, release_year, genre))
+                VALUES(?,?,?)""", (title, release_year, genre,content_rating))
         connection.commit()
         return cursor.lastrowid
     finally:
