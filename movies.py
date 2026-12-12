@@ -253,7 +253,7 @@ def display_movies(user_id=None, collection="all",results=None):
             print(f'Date Watched: {movie["date_watched"] or "N/A"}')
             print(f'Review: {movie["review"] or "No review"}')
         print("____________________________________")
-        print(f"Total Movies{len(movies)}")
+    print(f"Total Movies{len(movies)}")
 #User to correct existing movie info
 def edit_movie_prompt():
     display_movies()
@@ -480,6 +480,9 @@ def get_movies_by_date (user_id,start_date,end_date):
             JOIN watch_history AS wh
             ON m.movie_id=wh.movie_id
             WHERE wh.user_id =?
+                AND wh.watched =1
+                AND wh.date_watched BETWEEN ? AND ?
+            ORDER BY wh.date_watched DESC
             """,(user_id,start_date,end_date))
         return cursor.fetchall()
     finally:
