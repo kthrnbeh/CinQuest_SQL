@@ -80,6 +80,7 @@ def main():
         elif choice=="15":
             display_statistics(current_user_id)
         elif choice=="16":
+            current_user_id=select_user()
         elif choice=="17":
             print("Thans for using CineQuest!")
             break
