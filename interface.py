@@ -238,3 +238,174 @@ class CineQuestApp:
             textvariable=self.stats_text,
             wraplength=1000,
         ).pack(pady=5)
+#retrieve and display movie info
+
+#decide what collection were currently using
+def change_collection(self,collection):
+    self.collection = collection
+    self.refresh_movies()
+def refresh_movies(self):
+    try:
+        year =self.search_year.get().strip()
+        rating=self.search_rating.get().strip()
+        year=int(year) if year else None
+        rating=float(rating)if rating else None
+        if rating is None and not 1<=rating<=5:
+            raise ValueError("Rating must be (1-5)")
+        results=movies.search_movies(
+            user_id=self.search_id,
+            title=self.search.title.get().strip()
+            genre=self.search_genre.get().strip()
+            year=year,
+            min_rating= rating,
+            sort_by=self.sort_by=.get(),
+            collection=self.collection
+        )
+        #Database records
+        self.display_results(results)
+        #update statistics 
+        self.refresh_statistics()
+    except (ValueError,sqlite3.Error) as error:
+        messagebox.showerror("Search Error",str(error))
+        
+    #Display results in the movie table
+    def display_results(self,results):
+        for row in self.table.get_children():
+            self.table.delete(row)
+        
+        self.clear_form()
+        #find movies without ratings 
+        for movie in results:
+            rating =movie["rating"]
+            rating = "" if rating is None else rating 
+        
+        self.table.insert(
+            "",
+            "end",
+            values=(
+            movie["movie_id"],
+                    movie["title"],
+                    movie["release_year"],
+                    movie["genre"],
+                    rating,
+                    "Yes" if movie["watched"] else "No"
+                    "Yes" if movie["favorite"] else "No"
+                    movie["date_watched"] or ""           
+                    
+            )
+            
+        )
+        # Create an edit form when the user selects a movie
+        def select_movie(self,event=None):
+            select=self.table.selection()
+            if not selected:
+                return
+            values=self.table.item(selected[0], 'values')
+            self.selected_movie_id=int(values[0])
+            movie=movies.get_movie(self.selected_movie_id)
+            
+            if movie is None:
+                self.clear_form()
+                return
+            
+            self.title.set(movie["title"])
+            self.year.set(str(movie["release_year"]))
+            self.genre.set(movie["genre"])
+
+            #Users personal record 
+            personal =  next(
+                (m for m in movies.get_user_movies(self.user_id) if m["movie_id"]== self.selected_movie_id), None
+            )
+            
+            self.review.delete("1.0","end")
+            #make rating into text
+            if personal is not None:
+                rating = personal['rating']
+                self.rating.set(""if rating is None else str(rating))
+                self.watched.set(personal["watched"])
+                self.favorite.set(personal["favorite"])
+                self.date_watched.set(personal["date_watched"] or "")
+                self.review.insert("1.0",personal["review"] or "")
+            else:
+                self.rating.set("")
+                self.watched.set(0)
+                self.favorite.set(0)
+                self.date_watched.set("")
+    #clear the editing feilds not the database
+    def clear_form(self):
+        self.selected_movie_id = None
+        self.title.set("")
+        self.year.set("")
+        self.genre.set("")
+        self.rating.set("")
+        self.date_watched.set("")
+        self.watched.set(0)
+        self.favorite.set(0)
+        self.review.delete("1.0","end")
+        
+        selected= self.table.selection()
+        if selected:
+            self.table.selection_remove(*selected)
+    #Remove seaerch filters and load current collection
+    def reset_search(self):
+        self.search_title.set("")
+        self.search_genre.set("")
+        self.search_year.set("")
+        self.search_rating.set("")
+        self.sort_by.set("title")
+        
+        self.refresh_movies()
+        
+    #retrieve and display statistics
+    def refresh_statistics (self):
+        stats=movies.get_statistics(self.user_id)
+        average=stats["average_rating"]
+        if average is None:
+            average="N/A"
+            
+        genre=movies.get_genre_statistics(self.user_id)
+        genre_text= "," .join(
+            f'{g["genre"]}: {g["total"]}' for g in genre
+        )
+        #Updated text in the statistic area
+        self.stat_text.set(
+            f"Total:{stats["total"]} |"
+            f"Watched:{stats["watched"]} |"
+            f"Watchlist:{stats["watchlist"]} |"
+            f"Favorites:{stats["favorites"]} |"
+            f"Rated:{stats["rated"]} |"
+            f"Average:{average} \n"
+            f"Genre:{genre_text or "No movies yet"} "
+        )
+    #New movie adder
+    def add_movie(self):
+        try.movies.add_movie(
+            self.title.get()
+            int(self.year.get())
+            self.genre.get()
+        )
+        messagebox.showinfo("Success","Added new Movie")
+        self.collection ='all'
+        self.reset_search()
+        
+        except(ValueError,sqlite3.Error)as error:
+            messagebox.showerror("Unable to add movie",str(error))
+    
+    #Correct an existing Movie information
+    def edit_movie(self):
+        if self.selected_movie_id is None:
+            messagebox.showwarning("Please select Movie", "Select a movie first")
+            return
+        try:
+            movies.update_movie(
+                self.selected_movie_id,
+                self.title.get()
+                int(self.year.get()),
+                self.genre.get()
+            )
+            messagebox.showinfo("Success","Movie updated!")
+            self.refresh_movies()
+        except(ValueError,sqlite3.Error)as error:
+            messagebox.showerror("Unable to Edit Movie",str(error))
+            
+            
