@@ -81,3 +81,27 @@ ttk.Entry(
     width=6
 ).pack(side="left",padx=4)
 ttk.Label(search_frame,text="Rating").pack(side="left")
+ttk.Entry(
+    search_frame,
+    textvariable=self.search_rating,
+    width=5
+).pack(side="left",padx=4)
+
+#user able to choose from a list
+ttk.Combobox(
+    search_frame,
+    textvariable=self.sort_by,
+    values=["title","newest","oldest","genre","rating"],
+    state="readonly",
+    width=9
+).pack(side ="left",padx=5)
+ttk.Button(
+    search_frame,
+    text="Search",
+    command=self.refresh_movies
+).pack(side="left",padx=4)
+ttk.Button(
+    search_frame,
+    text="Reset",
+    command=self.reset_search
+).pack(side="left",padx=4)
