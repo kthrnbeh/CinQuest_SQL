@@ -128,7 +128,8 @@ class CineQuestApp:
             ("genre", "Genre", 110),
             ("rating", "Rating", 65),
             ("watched", "Watched", 75),
-            ("favorite", "Favorite", 110),
+            ("favorite", "Favorite", 75),
+            ("date","Date Watched",110)
         ]
         for column, heading, width in headings:
             self.table.heading(column, text=heading)
